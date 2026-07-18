@@ -1,0 +1,14 @@
+# Virtual environment created by Start_Stitch_Tool.bat
+.venv/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# OS cruft
+Thumbs.db
+.DS_Store
+
+# Local screenshot input/output (uncomment if you don't want test runs committed)
+# Screenshots/
+# Stitched/
