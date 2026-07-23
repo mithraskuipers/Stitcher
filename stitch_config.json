@@ -13,6 +13,6 @@
     "DuplicateFrameMaxAvgError": 0.5,
     "AmbiguityMinRatio": 2.0,
     "OverlapSharpnessRatio": 0.4,
-    "LastSourceFolder": ".\\",
+    "LastSourceFolder": "C:/Users/mkuipers/repos/PSScreenshotTool/Screenshots",
     "LastOutputFolder": ".\\Stitched"
 }

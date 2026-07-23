@@ -1,17 +1,13 @@
 @echo off
-setlocal enabledelayedexpansion
+setlocal
 REM ============================================================
 REM  Screenshot Stitcher launcher
-REM  - Runs with normal user rights only, never asks for admin.
-REM  - Creates a local virtual environment on first run.
-REM  - Installs/updates dependencies from requirements.txt.
-REM  - Launches the Tkinter GUI (stitch_screenshots.py).
+REM  - Zero-dependency tool: only needs Python 3.9+ with its
+REM    standard library (tkinter included). No venv, no pip
+REM    install, nothing downloaded - it just runs the script.
 REM ============================================================
 
 cd /d "%~dp0"
-
-set "VENV_DIR=%~dp0.venv"
-set "PY_EXE=%VENV_DIR%\Scripts\python.exe"
 
 if not exist "stitch_screenshots.py" (
     echo ERROR: stitch_screenshots.py not found in this folder:
@@ -19,19 +15,31 @@ if not exist "stitch_screenshots.py" (
     pause
     exit /b 1
 )
+if not exist "stitch_engine.py" (
+    echo ERROR: stitch_engine.py not found in this folder:
+    echo   %cd%
+    pause
+    exit /b 1
+)
+if not exist "imaging.py" (
+    echo ERROR: imaging.py not found in this folder:
+    echo   %cd%
+    pause
+    exit /b 1
+)
 
-REM --- Find a usable Python interpreter to build the venv with ---------
-set "BASE_PY="
+REM --- Find a usable Python interpreter ---------------------------------
+set "PY_CMD="
 where py >nul 2>nul
 if %errorlevel%==0 (
     py -3 -c "" >nul 2>nul
-    if %errorlevel%==0 set "BASE_PY=py -3"
+    if %errorlevel%==0 set "PY_CMD=py -3"
 )
-if not defined BASE_PY (
+if not defined PY_CMD (
     where python >nul 2>nul
-    if %errorlevel%==0 set "BASE_PY=python"
+    if %errorlevel%==0 set "PY_CMD=python"
 )
-if not defined BASE_PY (
+if not defined PY_CMD (
     echo ERROR: Python was not found on this system.
     echo Please install Python 3.9+ from https://www.python.org/downloads/
     echo and make sure "Add python.exe to PATH" is checked during setup.
@@ -39,30 +47,8 @@ if not defined BASE_PY (
     exit /b 1
 )
 
-REM --- Create the virtual environment if it doesn't exist yet ----------
-if not exist "%PY_EXE%" (
-    echo Creating virtual environment in ".venv" ...
-    %BASE_PY% -m venv "%VENV_DIR%"
-    if errorlevel 1 (
-        echo ERROR: Failed to create the virtual environment.
-        pause
-        exit /b 1
-    )
-)
-
-REM --- Install / update dependencies ------------------------------------
-echo Checking dependencies ...
-"%PY_EXE%" -m pip install --upgrade pip --quiet --disable-pip-version-check
-"%PY_EXE%" -m pip install -r requirements.txt --quiet --disable-pip-version-check
-if errorlevel 1 (
-    echo ERROR: Failed to install required Python packages.
-    pause
-    exit /b 1
-)
-
 REM --- Run the tool -------------------------------------------------------
-echo Starting Screenshot Stitcher ...
-"%PY_EXE%" stitch_screenshots.py
+%PY_CMD% stitch_screenshots.py
 
 if errorlevel 1 (
     echo.
